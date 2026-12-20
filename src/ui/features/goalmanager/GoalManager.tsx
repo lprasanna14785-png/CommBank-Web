@@ -12,6 +12,11 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import DatePicker from '../../components/DatePicker'
 import { Theme } from '../../components/Theme'
 
+import EmojiPicker from "../../components/EmojiPicker"
+import GoalIcon from "./GoalIcon"
+import AddIconButton from "./AddIconButton"
+import { BaseEmoji } from "emoji-mart"
+
 type Props = { goal: Goal }
 export function GoalManager(props: Props) {
   const dispatch = useAppDispatch()
@@ -21,6 +26,14 @@ export function GoalManager(props: Props) {
   const [name, setName] = useState<string | null>(null)
   const [targetDate, setTargetDate] = useState<Date | null>(null)
   const [targetAmount, setTargetAmount] = useState<number | null>(null)
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false)
+  const selectEmoji = (emoji: BaseEmoji, event: React.MouseEvent) => {
+    event.stopPropagation()
+    const updatedGoal: Goal = { ...goal, icon: emoji.native }
+    dispatch(updateGoalRedux(updatedGoal))
+    updateGoalApi(goal.id, updatedGoal)
+    setShowEmojiPicker(false)
+  }
 
   useEffect(() => {
     setName(props.goal.name)
@@ -77,6 +90,9 @@ export function GoalManager(props: Props) {
 
   return (
     <GoalManagerContainer>
+      <AddIconButton hasIcon={!!goal.icon} onClick={() => setShowEmojiPicker(!showEmojiPicker)} />
+      {goal.icon && <GoalIcon icon={goal.icon} onClick={() => setShowEmojiPicker(!showEmojiPicker)} />}
+      {showEmojiPicker && <EmojiPicker onClick={selectEmoji} />}
       <NameInput value={name ?? ''} onChange={updateNameOnChange} />
 
       <Group>
