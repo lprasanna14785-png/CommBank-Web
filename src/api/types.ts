@@ -2,7 +2,6 @@ export interface Account {
   id: string
   number: number
   name: string
-  icon: string | null
   balance: number
   accountType: AccountType
   applicationId: string
